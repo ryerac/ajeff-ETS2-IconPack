@@ -44,8 +44,10 @@ jobs:
       - name: Upload the pack
         uses: actions/upload-artifact@v5
         with:
-          name: jeffpack
-          path: dist/*.jeffpack
+          name: icon-pack
+          path: |
+            dist/*.jeffpack
+            dist/*-png.zip
           if-no-files-found: error
 
       - name: Create GitHub release
@@ -55,5 +57,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          $pack = (Get-ChildItem dist -Filter *.jeffpack).FullName
-          gh release create $env:RELEASE_TAG $pack --verify-tag --generate-notes --title "Truck Sim icon pack $env:RELEASE_TAG"
+          $files = (Get-ChildItem dist -File | Where-Object { $_.Name -like '*.jeffpack' -or $_.Name -like '*-png.zip' }).FullName
+          if ($files.Count -ne 2) { throw "Expected a .jeffpack and a PNG zip in dist, found $($files.Count) files." }
+          gh release create $env:RELEASE_TAG @files --verify-tag --generate-notes --title "Truck Sim icon pack $env:RELEASE_TAG"
