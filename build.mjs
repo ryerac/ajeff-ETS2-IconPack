@@ -7,6 +7,7 @@
 //           pack.json                     pack id, name and version
 // Output:   dist/pack/                    the unpacked pack (PNG, on + off states)
 //           dist/<id>-<version>.jeffpack  the same folder zipped, for AJeff's "Import pack"
+//           dist/<id>-<version>-png.zip   just the PNGs and icons.json, for any other deck software
 //           docs/contact-sheet.png        every icon at a glance, shown in the README
 import { Resvg } from '@resvg/resvg-js';
 import { zipSync } from 'fflate';
@@ -86,6 +87,10 @@ add('icons.json', readFileSync(join(root, 'icons.json')));
 const archive = join(dist, `${pack.id}-${pack.version}.jeffpack`);
 writeFileSync(archive, zipSync(files, { level: 9 }));
 
+const pngFiles = Object.fromEntries(Object.entries(files).filter(([path]) => path.endsWith('.png') || path === 'icons.json'));
+const pngArchive = join(dist, `${pack.id}-${pack.version}-png.zip`);
+writeFileSync(pngArchive, zipSync(pngFiles, { level: 9 }));
+
 // ---- contact sheet ----
 const COLS = 10;
 const CELL = 160;
@@ -96,4 +101,4 @@ const sheet = `<svg xmlns="http://www.w3.org/2000/svg" width="${COLS * CELL}" he
 mkdirSync(join(root, 'docs'), { recursive: true });
 writeFileSync(join(root, 'docs', 'contact-sheet.png'), new Resvg(sheet, { font: fonts }).render().asPng());
 
-console.log(`Built ${icons.length} icons x 2 states -> ${archive}`);
+console.log(`Built ${icons.length} icons x 2 states ->\n  ${archive}\n  ${pngArchive}`);
