@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Windows so the lettered icons render with Arial, the same as a local build.
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the tag matches pack.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $version = (Get-Content pack.json -Raw | ConvertFrom-Json).version
+          if ($env:RELEASE_TAG -ne "v$version") {
+            throw "Tag '$env:RELEASE_TAG' does not match pack.json version '$version'."
+          }
+
+      - name: Build the pack
+        run: npm run build
+
+      - name: Upload the pack
+        uses: actions/upload-artifact@v5
+        with:
+          name: jeffpack
+          path: dist/*.jeffpack
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $pack = (Get-ChildItem dist -Filter *.jeffpack).FullName
+          gh release create $env:RELEASE_TAG $pack --verify-tag --generate-notes --title "Truck Sim icon pack $env:RELEASE_TAG"
