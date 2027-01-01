@@ -48,6 +48,7 @@ jobs:
           path: |
             dist/*.jeffpack
             dist/*-png.zip
+            dist/*.streamDeckIconPack
           if-no-files-found: error
 
       - name: Create GitHub release
@@ -57,6 +58,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          $files = (Get-ChildItem dist -File | Where-Object { $_.Name -like '*.jeffpack' -or $_.Name -like '*-png.zip' }).FullName
-          if ($files.Count -ne 2) { throw "Expected a .jeffpack and a PNG zip in dist, found $($files.Count) files." }
+          $files = (Get-ChildItem dist -File | Where-Object { $_.Name -like '*.jeffpack' -or $_.Name -like '*-png.zip' -or $_.Name -like '*.streamDeckIconPack' }).FullName
+          if ($files.Count -ne 3) { throw "Expected a .jeffpack, a PNG zip and a .streamDeckIconPack in dist, found $($files.Count) files." }
           gh release create $env:RELEASE_TAG @files --verify-tag --generate-notes --title "Truck Sim icon pack $env:RELEASE_TAG"

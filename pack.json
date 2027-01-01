@@ -1,7 +1,9 @@
 {
   "id": "truck-sim",
   "name": "Truck Sim (ETS2 / ATS)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ryerac",
+  "description": "Button icons for Euro Truck Simulator 2 and American Truck Simulator controls, each with an on and an off state.",
+  "elgatoId": "com.ryerac.truck-sim-controls",
   "source": "https://github.com/ryerac/ajeff-ETS2-IconPack"
 }
